@@ -30,10 +30,11 @@ productos.
    o ejecutarlo desde la terminal:
 
    ```bash
-   mysql -u root < sql/database.sql
+   mysql --default-character-set=utf8mb4 -u root < sql/database.sql
    ```
 
-   Si tu usuario de MySQL tiene contraseña, agrega `-p`.
+   Si tu usuario de MySQL tiene contraseña, agrega `-p`. El parámetro
+   `--default-character-set=utf8mb4` evita que los acentos se guarden mal.
 
 4. Copia `.env.example` como `.env` y completa tus datos:
 

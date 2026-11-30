@@ -1,6 +1,6 @@
 -- Base de datos del proyecto StoreManager.
 -- Ejecutar desde phpMyAdmin o con:
---   mysql -u root < sql/database.sql
+--   mysql --default-character-set=utf8mb4 -u root < sql/database.sql
 -- La contraseña del usuario de ejemplo es: Admin123*
 
 CREATE DATABASE IF NOT EXISTS storemanager
@@ -8,6 +8,9 @@ CREATE DATABASE IF NOT EXISTS storemanager
   COLLATE utf8mb4_unicode_ci;
 
 USE storemanager;
+
+-- Evita que los acentos se guarden con doble codificación al importar.
+SET NAMES utf8mb4;
 
 CREATE TABLE IF NOT EXISTS usuarios (
   id INT AUTO_INCREMENT PRIMARY KEY,

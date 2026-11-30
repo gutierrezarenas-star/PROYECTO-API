@@ -36,7 +36,7 @@ app.get("/", (req, res) => {
       crear: "POST /productos (requiere token)",
       actualizar: "PUT /productos/:id (requiere token)",
       actualizarParcial: "PATCH /productos/:id (requiere token)",
-      eliminar: "DELETE /productos/:id (requiere token)",
+      eliminar: "DELETE /productos/:id (requiere token y rol admin)",
     },
   });
 });
