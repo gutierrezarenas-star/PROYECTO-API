@@ -103,12 +103,21 @@ También responden sin el prefijo `/auth`: `/registro`, `/login` y `/perfil`.
 | POST | `/productos` | Crea un producto (requiere token) | 201 |
 | PUT | `/productos/:id` | Actualiza todos los campos (requiere token) | 200 |
 | PATCH | `/productos/:id` | Actualiza solo los campos enviados (requiere token) | 200 |
-| DELETE | `/productos/:id` | Elimina un producto (requiere token) | 204 |
+| DELETE | `/productos/:id` | Elimina un producto (requiere token y rol `admin`) | 204 |
 
 Los GET son públicos; crear, editar y borrar exigen:
 
 ```http
 Authorization: Bearer TU_TOKEN
+```
+
+Además, borrar está reservado para el rol `admin`. Si un usuario normal lo
+intenta, la API responde `403`:
+
+```json
+{
+  "error": "Solo un administrador puede hacer esto."
+}
 ```
 
 ### Ejemplo de login
@@ -228,6 +237,7 @@ PROYECTO-API/
 - CORS está habilitado para que el front-end pueda consumir la API desde otro
   puerto.
 - Los errores de validación responden `400` con un mensaje por campo.
+- Solo un usuario con rol `admin` puede eliminar productos.
 - El CRUD de productos ya está completo en la API. Falta conectar las pantallas
   del inventario del front-end para que usen estos endpoints en vez de
   localStorage.

@@ -33,7 +33,7 @@ export const verificarToken = asyncHandler(async (req, res, next) => {
   next();
 });
 
-// Se usará cuando haya operaciones exclusivas para administradores.
+// Exige que el usuario consultado en MySQL tenga rol de administrador.
 export function soloAdmin(req, res, next) {
   if (req.usuario?.rol !== "admin") {
     return res.status(403).json({ error: "Solo un administrador puede hacer esto." });

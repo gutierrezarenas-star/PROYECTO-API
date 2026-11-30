@@ -1,6 +1,9 @@
 import { Router } from "express";
 import { db } from "../db.js";
-import { verificarToken } from "../middlewares/auth.middleware.js";
+import {
+  soloAdmin,
+  verificarToken,
+} from "../middlewares/auth.middleware.js";
 import {
   asyncHandler,
   camposProductoEnviados,
@@ -269,10 +272,11 @@ router.patch(
   })
 );
 
-// DELETE /productos/:id (requiere token)
+// DELETE /productos/:id (requiere token y rol admin)
 router.delete(
   "/:id",
   verificarToken,
+  soloAdmin,
   asyncHandler(async (req, res) => {
     const id = parsearId(req.params.id);
 

@@ -320,6 +320,7 @@
           "name": "Eliminar producto",
           "request": {
             "method": "DELETE",
+            "description": "Requiere un usuario con rol admin. Un usuario normal recibe 403.",
             "header": [
               {
                 "key": "Authorization",
