@@ -1,8 +1,8 @@
 # StoreManager API
 
 API REST del proyecto **StoreManager**, hecha con Node.js, Express y MySQL.
-En esta primera parte están funcionando el **registro**, el **login** y la
-**consulta del perfil** con token JWT.
+Incluye autenticación con JWT, registro de usuarios y el CRUD completo de
+productos.
 
 - **Repositorio del front-end:** https://github.com/gutierrezarenas-star/PROYECTO-WEB
 
@@ -73,7 +73,18 @@ El script SQL crea este usuario:
 
 También puedes crear usuarios con `POST /auth/registro`.
 
+## Productos de prueba
+
+El script SQL crea cuatro productos de ejemplo:
+
+- `PROD-001` — Café molido
+- `PROD-002` — Leche entera
+- `PROD-003` — Arroz blanco
+- `PROD-004` — Jugo de naranja
+
 ## Endpoints
+
+### Autenticación
 
 | Método | Ruta | Descripción | Código correcto |
 | --- | --- | --- | --- |
@@ -82,6 +93,23 @@ También puedes crear usuarios con `POST /auth/registro`.
 | GET | `/auth/perfil` | Devuelve el usuario del token (requiere `Authorization`) | 200 |
 
 También responden sin el prefijo `/auth`: `/registro`, `/login` y `/perfil`.
+
+### Productos
+
+| Método | Ruta | Descripción | Código correcto |
+| --- | --- | --- | --- |
+| GET | `/productos` | Lista todos los productos | 200 |
+| GET | `/productos/:id` | Devuelve un producto | 200 |
+| POST | `/productos` | Crea un producto (requiere token) | 201 |
+| PUT | `/productos/:id` | Actualiza todos los campos (requiere token) | 200 |
+| PATCH | `/productos/:id` | Actualiza solo los campos enviados (requiere token) | 200 |
+| DELETE | `/productos/:id` | Elimina un producto (requiere token) | 204 |
+
+Los GET son públicos; crear, editar y borrar exigen:
+
+```http
+Authorization: Bearer TU_TOKEN
+```
 
 ### Ejemplo de login
 
@@ -134,6 +162,41 @@ Credenciales incorrectas responden `401`:
 }
 ```
 
+### Ejemplo de producto
+
+```http
+POST http://localhost:3001/productos
+Content-Type: application/json
+Authorization: Bearer TU_TOKEN
+```
+
+```json
+{
+  "codigo": "PROD-005",
+  "nombre": "Chocolate",
+  "categoria": "Despensa",
+  "precio": 6500,
+  "stock": 18,
+  "descripcion": "Chocolate en tableta",
+  "imagen": ""
+}
+```
+
+Respuesta `201`:
+
+```json
+{
+  "id": 5,
+  "codigo": "PROD-005",
+  "nombre": "Chocolate",
+  "categoria": "Despensa",
+  "precio": 6500,
+  "stock": 18,
+  "descripcion": "Chocolate en tableta",
+  "imagen": ""
+}
+```
+
 ## Estructura
 
 ```text
@@ -144,12 +207,13 @@ PROYECTO-API/
 │   ├── middlewares/
 │   │   └── auth.middleware.js
 │   ├── routes/
-│   │   └── auth.routes.js
+│   │   ├── auth.routes.js
+│   │   └── productos.routes.js
 │   ├── db.js
 │   ├── server.js
 │   └── validaciones.js
 ├── postman/
-│   └── StoreManager-Auth.postman_collection.json
+│   └── StoreManager-API.postman_collection.json
 ├── .env.example
 ├── .gitignore
 └── package.json
@@ -163,5 +227,7 @@ PROYECTO-API/
   token cuando se creó.
 - CORS está habilitado para que el front-end pueda consumir la API desde otro
   puerto.
-- Para el siguiente paso faltan los 6 endpoints del recurso (productos) y la
-  conexión de las pantallas del CRUD.
+- Los errores de validación responden `400` con un mensaje por campo.
+- El CRUD de productos ya está completo en la API. Falta conectar las pantallas
+  del inventario del front-end para que usen estos endpoints en vez de
+  localStorage.

@@ -2,6 +2,7 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import authRouter from "./routes/auth.routes.js";
+import productosRouter from "./routes/productos.routes.js";
 import { db } from "./db.js";
 
 if (!process.env.JWT_SECRET) {
@@ -17,7 +18,8 @@ app.disable("x-powered-by");
 // (por ejemplo http://localhost:5500) y necesita permiso del navegador.
 app.use(cors());
 
-app.use(express.json());
+// Límite amplio porque las imágenes de los productos se envían como data URL.
+app.use(express.json({ limit: "10mb" }));
 
 // Ruta informativa.
 app.get("/", (req, res) => {
@@ -28,6 +30,14 @@ app.get("/", (req, res) => {
       login: "POST /auth/login",
       perfil: "GET /auth/perfil (requiere token)",
     },
+    productos: {
+      listar: "GET /productos",
+      obtener: "GET /productos/:id",
+      crear: "POST /productos (requiere token)",
+      actualizar: "PUT /productos/:id (requiere token)",
+      actualizarParcial: "PATCH /productos/:id (requiere token)",
+      eliminar: "DELETE /productos/:id (requiere token)",
+    },
   });
 });
 
@@ -35,6 +45,9 @@ app.get("/", (req, res) => {
 // /auth/login y /login responden igual.
 app.use("/auth", authRouter);
 app.use("/", authRouter);
+
+// Rutas del recurso productos.
+app.use("/productos", productosRouter);
 
 // Ruta no encontrada.
 app.use((req, res) => {
@@ -45,6 +58,10 @@ app.use((req, res) => {
 app.use((err, req, res, next) => {
   if (err.type === "entity.parse.failed") {
     return res.status(400).json({ error: "El cuerpo de la petición no es JSON válido." });
+  }
+
+  if (err.type === "entity.too.large") {
+    return res.status(413).json({ error: "El cuerpo de la petición es demasiado grande." });
   }
 
   if (err.code === "ECONNREFUSED") {
